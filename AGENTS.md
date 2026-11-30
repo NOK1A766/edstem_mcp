@@ -39,7 +39,7 @@ Scaffold only: `src/edstem_mcp/__init__.py` still holds the `uv` stub `main()` t
 | Function / tool name | Purpose / ranks by | Windows / filters |
 | --- | --- | --- |
 | `edstem_list_courses` | Maps active, current-year course names/codes to `course_id` (`course_id`, `code`, `name`, `year`, `session`, `status`, `role`) | Optional `query` substring filter |
-| `edstem_top_viewed_threads` | view count | 7 / 14 / 30 days |
+| `edstem_top_viewed_threads` | view count, with author role for highlighting tutor threads | 7 / 14 / 30 days |
 | `edstem_top_replied_threads` | reply count | 3 / 7 / 14 days |
 | `edstem_top_rated_threads` | stars or likes (`metric`) | 7 / 14 / 30 days |
 | `edstem_staff_threads` | unpinned lecturer and tutor threads with author roles | Entire course history |
@@ -106,5 +106,6 @@ EDSTEM_TIMEOUT_S = "15"
 - No `print()` exists anywhere in `src/`, and `uv run edstem-mcp` speaks clean stdio.
 - `uv run mcp dev src/edstem_mcp/server.py` lists all five tools with accurate parameter schemas and enums.
 - `edstem_list_courses` finds IDs by course name or code for active, current-year enrolments. Verify that an archived course from the current year and an active course from a past year are both excluded. Codex reuses the user's confirmed ID within the current chat.
+- Verify that Codex presents tutor-authored entries from `edstem_top_viewed_threads` with a bold heading and a **Tutor** label while preserving view-count order.
 - An invalid token raises `AuthError` (never HTML or an empty success response).
 - Live calls against a real course verify rankings and all unpinned staff threads as specified. The responses include the thread number, verbatim original post, and full replies. Codex presents a clearly labelled summary for each result.

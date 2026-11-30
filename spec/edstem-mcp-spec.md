@@ -18,6 +18,8 @@
 
 The MCP tool MUST return the highest-viewed threads for a rolling window chosen from **7, 14, or 30 days**. Results MUST be ordered by view count, descending.
 
+Each result MUST include the author's course role when EdStem provides it. When Codex presents a tutor-authored thread, it MUST bold the thread heading and include a **Tutor** label in that heading. The highlight is applied after ranking.
+
 ### 3. Highest-replied threads — last 3 / 7 / 14 days
 
 The MCP tool MUST return the highest-replied threads for a rolling window chosen from **3, 7, or 14 days**. Results MUST be ordered by reply count, descending.
