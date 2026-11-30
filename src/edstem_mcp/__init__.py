@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from edstem-mcp!")
+"""Read-only MCP server for EdStem."""

@@ -5,11 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "httpx2",
     "mcp[cli]>=2.3.0",
+    "pydantic-settings",
 ]
 
 [project.scripts]
-edstem-mcp = "edstem_mcp:main"
+edstem-mcp = "edstem_mcp.__main__:main"
+
+[dependency-groups]
+dev = ["pyright", "ruff"]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
