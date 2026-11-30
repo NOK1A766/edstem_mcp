@@ -1,0 +1,48 @@
+## EdStem MCP Server — Requirements
+
+**Normative terms.** MUST = required and directly testable; SHOULD = expected unless a stated reason prevents it. The server is read-only: it retrieves content from EdStem and never posts, votes, stars, or edits. Every requirement below is independent and ordered as originally specified.
+
+### 1. Authenticated read access to EdStem
+
+**Problem.** When the agent issues a plain HTTPS request to EdStem, the request is intercepted by the login page and no content is returned.
+
+**Requirement.** The MCP server MUST give Codex read access to EdStem course content. It MUST take the student's personal Ed API key from `EDSTEM_TOKEN` and send it in the `Authorization: Bearer <token>` header. The API URL MUST default to `https://au.edstem.org/api` and allow an override through `EDSTEM_BASE_URL`. With a valid key, Codex MUST be able to read threads and their replies in full. A missing, malformed, or expired key MUST produce an explicit authentication error. Login-page HTML MUST be treated as an authentication error.
+
+**Course selection.** Every thread tool MUST take one explicit `course_id`. If the user names a course or gives its code without a known ID, Codex MUST ask the user for the ID before calling a thread tool. Codex MUST reuse the confirmed name or code and ID mapping within the current chat. The server does not persist that mapping. `edstem_list_courses` is available to help the user find the ID. It defaults to active courses and supports archived or all courses and an optional case-insensitive substring filter on course code and name.
+
+**Rolling windows.** The ranking tools MUST filter by thread creation time. An `N`-day window runs from `N × 24` hours before the call through the call time, inclusive. Rank matching threads by their lifetime counts for the selected metric.
+
+### 2. Highest-viewed threads — last 7 / 14 / 30 days
+
+The MCP tool MUST return the highest-viewed threads for a rolling window chosen from **7, 14, or 30 days**. Results MUST be ordered by view count, descending.
+
+### 3. Highest-replied threads — last 3 / 7 / 14 days
+
+The MCP tool MUST return the highest-replied threads for a rolling window chosen from **3, 7, or 14 days**. Results MUST be ordered by reply count, descending.
+
+### 4. Highest stars and likes — last 7 / 14 / 30 days
+
+The MCP tool MUST rank threads by **stars** or **likes**, descending, for a rolling window chosen from **7, 14, or 30 days**. The caller chooses the metric. Results MUST report both counts separately. The likes count comes from EdStem's `vote_count` field.
+
+### 5. Lecturer and tutor threads
+
+The MCP tool MUST return all visible unpinned threads written by lecturers and tutors in the selected course, regardless of when they were created. Each returned thread MUST state the author's role (lecturer or tutor).
+
+### 6. Thread result shape
+
+Every thread returned by requirements 2–5 MUST include these fields.
+
+1. **Thread number** — the thread number as EdStem displays it for the course, so the agent can cite or re-fetch that exact thread.
+2. **Original content** — `original_post` contains the full plain-text value of EdStem's `document` field verbatim.
+3. **Replies** — the thread's full replies, so Codex can summarize the whole discussion.
+4. **Reaction counts** — the star count and the like count as separate values.
+
+Codex MUST use the returned post and replies to write a short, clearly labelled, faithful summary when presenting each thread. Summary generation takes place in Codex after the tool call.
+
+**Definition of done.** With a valid personal Ed API key against a real course, tools 2–4 rank threads correctly for their supported windows, and tool 5 returns all matching staff threads across the course history. Bad credentials, unknown courses, no matching threads, and upstream failures each produce explicit, distinguishable errors. Codex presents the original post and a clearly labelled summary for each returned thread.
+
+### Implementation notes
+
+- Confirm the count field names against a live response. Rank client-side when the API does not support sorting by the requested metric.
+- Send only GET requests.
+- Respect rate limits and follow pagination to retrieve every page needed for the selected window or the entire course history for the staff tool. Retrieve all reply pages for returned threads.
