@@ -8,7 +8,9 @@
 
 **Requirement.** The MCP server MUST give Codex read access to EdStem course content. It MUST take the student's personal Ed API key from `EDSTEM_TOKEN` and send it in the `Authorization: Bearer <token>` header. The API URL MUST default to `https://au.edstem.org/api` and allow an override through `EDSTEM_BASE_URL`. With a valid key, Codex MUST be able to read threads and their replies in full. A missing, malformed, or expired key MUST produce an explicit authentication error. Login-page HTML MUST be treated as an authentication error.
 
-**Course selection.** Every thread tool MUST take one explicit `course_id`. If the user names a course or gives its code without a known ID, Codex MUST ask the user for the ID before calling a thread tool. Codex MUST reuse the confirmed name or code and ID mapping within the current chat. The server does not persist that mapping. `edstem_list_courses` is available to help the user find the ID. It defaults to active courses and supports archived or all courses and an optional case-insensitive substring filter on course code and name.
+**Course selection.** Every thread tool MUST take one explicit `course_id`. If the user names a course or gives its code without a known ID, Codex MUST ask the user for the ID before calling a thread tool. Codex MUST reuse the confirmed name or code and ID mapping within the current chat. The server does not persist that mapping.
+
+**Course lookup.** `edstem_list_courses` MUST return only active enrolments whose EdStem course year matches the current calendar year in `Australia/Sydney`. A course with an unknown year cannot match. The tool accepts only an optional case-insensitive `query` substring filter on course code and name. Each matching offering includes its course ID, code, name, year, session, status, and role.
 
 **Rolling windows.** The ranking tools MUST filter by thread creation time. An `N`-day window runs from `N × 24` hours before the call through the call time, inclusive. Rank matching threads by their lifetime counts for the selected metric.
 

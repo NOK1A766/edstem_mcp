@@ -38,7 +38,7 @@ Scaffold only: `src/edstem_mcp/__init__.py` still holds the `uv` stub `main()` t
 
 | Function / tool name | Purpose / ranks by | Windows / filters |
 | --- | --- | --- |
-| `edstem_list_courses` | Maps user-facing course names/codes to `course_id` (`course_id`, `code`, `name`, `year`, `session`, `status`, `role`) | `status`: `active` (default) / `archived` / `all`; optional `query` substring filter |
+| `edstem_list_courses` | Maps active, current-year course names/codes to `course_id` (`course_id`, `code`, `name`, `year`, `session`, `status`, `role`) | Optional `query` substring filter |
 | `edstem_top_viewed_threads` | view count | 7 / 14 / 30 days |
 | `edstem_top_replied_threads` | reply count | 3 / 7 / 14 days |
 | `edstem_top_rated_threads` | stars or likes (`metric`) | 7 / 14 / 30 days |
@@ -65,7 +65,7 @@ Every thread result carries the thread number, EdStem's verbatim plain-text `doc
 - **HTTP client is `httpx2`, not `httpx`:** `mcp 2.3.0` depends on `httpx2`; `import httpx` fails in this environment. Never use `httpx` or `requests`.
 - **Startup & client lifecycle:** Load and validate `Settings` and create/close the shared `httpx2.AsyncClient` inside `MCPServer`'s `lifespan` (and pass it to handlers via `Context` or explicit injection). Do **not** instantiate `Settings()` at module import time (breaks `mcp dev` and module inspection without a live token), and never construct an `httpx2.AsyncClient` inside a tool handler.
 - **Tool naming & docstrings:** Tool name = Python function name, `snake_case`, `edstem_` prefix. Rename the function rather than overriding via decorator arguments. The docstring is the tool description shown to Codex — state clearly what it returns.
-- **Course resolution.** `edstem_list_courses` defaults to `status="active"` and supports optional case-insensitive `query` filtering on `code` and `name`. Its docstring and the thread tool descriptions must explain the course ID workflow.
+- **Course resolution.** `edstem_list_courses` exposes only the optional case-insensitive `query` filter on `code` and `name`. Apply the active and current-year requirements in the spec to every lookup. The course and thread tool descriptions must explain the course ID workflow.
 - **Thin handlers:** `validate -> call edstem/ -> filter/rank via domain/ -> shape via formatting.py`. No inline HTTP calls or business logic inside `tools/`.
 - **Async end to end:** All tool handlers and `edstem/` calls are `async`; no blocking I/O or sync HTTP calls inside async handlers.
 - **Explicit errors:** Raise typed errors from `errors.py`. A bad or expired token must raise `AuthError` — never return login-page HTML and never return an empty list as success.
@@ -105,6 +105,6 @@ EDSTEM_TIMEOUT_S = "15"
 - `uv run ruff check .` and `uv run pyright` pass with zero errors.
 - No `print()` exists anywhere in `src/`, and `uv run edstem-mcp` speaks clean stdio.
 - `uv run mcp dev src/edstem_mcp/server.py` lists all five tools with accurate parameter schemas and enums.
-- `edstem_list_courses` can help find an ID by course name or code. Codex reuses the user's confirmed ID within the current chat.
+- `edstem_list_courses` finds IDs by course name or code for active, current-year enrolments. Verify that an archived course from the current year and an active course from a past year are both excluded. Codex reuses the user's confirmed ID within the current chat.
 - An invalid token raises `AuthError` (never HTML or an empty success response).
 - Live calls against a real course verify rankings and all unpinned staff threads as specified. The responses include the thread number, verbatim original post, and full replies. Codex presents a clearly labelled summary for each result.
