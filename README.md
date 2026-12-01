@@ -10,14 +10,18 @@ You’ll need `uv` and a personal Ed API key. `uvx` fetches and runs EdStem MCP 
 
 ### Option 1. Ask your agent to set it up
 
-Send this to an agent that can run terminal commands and configure local MCP servers:
+Send this to an agent that can open a terminal you can type into and configure local MCP servers:
 
 ```text
-Ask me to run this in my terminal:
+Open an interactive terminal I can type into and run this command for me:
 uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
-After I enter my Ed API key there, register uvx --with tzdata edstem-mcp as a local stdio MCP server
-in this client with EDSTEM_BASE_URL=https://edstem.org/api in its environment.
+
+Wait for me to enter my Ed API key at the hidden terminal prompt and for setup to finish.
+Then register uvx --with tzdata edstem-mcp as a local stdio MCP server in this client.
+Set EDSTEM_BASE_URL=https://edstem.org/api in the server environment.
 ```
+
+If your agent can only run background commands, use Option 2.
 
 ### Option 2. Set up from your terminal
 
