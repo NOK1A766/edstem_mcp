@@ -2,7 +2,7 @@
 
 ![EdStem MCP — Read EdStem discussions in Codex](assets/edstem-mcp-banner.png)
 
-Read Ed Discussion courses and threads from Codex or another agent that supports local `stdio` MCP servers.
+Read Ed Discussion courses and threads from your agent that supports local `stdio` MCP servers.
 
 ## Get started
 
