@@ -4,43 +4,22 @@
 
 Read Ed Discussion courses and threads from your agent that supports local `stdio` MCP servers.
 
-## Run from PyPI with uvx
+## Installation
 
-You’ll need `uv` and a personal Ed API key. `uvx` fetches and runs EdStem MCP directly from PyPI. [View EdStem MCP on PyPI](https://pypi.org/project/edstem-mcp/).
+### Option 1. Ask your agent to download it
 
-### Option 1. Ask your agent to set it up
-
-Send this to an agent that can open a terminal you can type into and configure local MCP servers.
+Send this to an agent that can run terminal commands and configure local MCP servers:
 
 ```text
-Read https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/agent_setup.md
-and follow it to set up EdStem MCP in this client. Run setup in a terminal I can type into.
-Wait for me to enter my Ed API key, then register the server and verify the connection.
+Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal.
+After I enter my Ed API key there, register EdStem as a local stdio MCP server in this client.
 ```
-
-The [agent setup guide](agent_setup.md) includes the registration settings and verification steps.
-
-If your agent can only run background commands, use Option 2.
-
-### Option 2. Set up from your terminal
-
-With `uv` installed, run this in PowerShell on Windows or Terminal on macOS:
+Or with `uv` installed, run this in PowerShell on Windows or Terminal on macOS:
 
 ```sh
 uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
 ```
-
-Enter your Ed API key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain.
-
-Once setup finishes, paste the registration prompt into your agent’s chat.
-
-```text
-I’ve completed EdStem MCP setup. Register EdStem as a local stdio MCP server.
-Use this launch command:
-uvx --with tzdata edstem-mcp
-
-Set EDSTEM_BASE_URL=https://edstem.org/api in the server environment.
-```
+and then ask your agent to run and finish the setup.
 
 Once connected, try asking **“Which of my Ed courses are active this year?”**
 
