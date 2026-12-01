@@ -41,3 +41,27 @@ If your agent asks for the launch settings, share the line that setup displays. 
 Once connected, try asking **“Which of my Ed courses are active this year?”**
 
 If your institution uses a different Ed API endpoint, pass that URL with `--base-url`. Rerun setup to rotate your key.
+
+## How to create an Ed API key
+
+If you don’t have an Ed API key yet, follow this walkthrough. Ed calls it an **API token**.
+
+1. Sign in to Ed and click your profile icon in the top-right corner of the dashboard.
+
+   ![Ed dashboard with the profile icon in the top-right corner](assets/api-key/01-dashboard.png)
+
+2. Select **Settings** from the profile menu.
+
+   <img src="assets/api-key/02-settings.png" alt="Profile menu with an arrow pointing to Settings" width="460">
+
+3. Select **API Tokens** in the Settings sidebar.
+
+   <img src="assets/api-key/03-api-tokens.png" alt="Settings sidebar with an arrow pointing to API Tokens" width="435">
+
+4. Click **Create Token**.
+
+   ![API Tokens page with an arrow pointing to Create Token](assets/api-key/04-create-token.png)
+
+5. Click the copy icon before dismissing the confirmation. Ed shows the full token only once. Paste it into the hidden prompt when you run [setup](#run-setup).
+
+   ![Token confirmation with the token covered and an arrow pointing to the copy icon](assets/api-key/05-copy-token.png)
