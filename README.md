@@ -6,10 +6,13 @@
 
 List active courses, pull unpinned staff threads, and rank discussions by views, replies, or likes over a local `stdio` MCP server.
 
-[[https://img.shields.io/pypi/v/edstem-mcp?logo=pypi&logoColor=white&color=orange]](https://pypi.org/project/edstem-mcp/)
-[[https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white]](https://www.python.org/)
-[[https://img.shields.io/badge/license-MIT-blue]](LICENSE)
-[[https://img.shields.io/github/v/release/NOK1A766/edstem_mcp?logo=github]](https://github.com/NOK1A766/edstem_mcp/releases)
+<p>
+  <a href="https://pypi.org/project/edstem-mcp/"><img src="https://img.shields.io/pypi/v/edstem-mcp?logo=pypi&logoColor=white&color=orange" alt="PyPI"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="https://github.com/NOK1A766/edstem_mcp/releases"><img src="https://img.shields.io/github/v/release/NOK1A766/edstem_mcp?logo=github" alt="Release"></a>
+</p>
+
 
 
 ## Installation
