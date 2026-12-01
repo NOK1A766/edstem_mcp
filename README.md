@@ -6,7 +6,7 @@ Read Ed Discussion courses and threads from your agent that supports local `stdi
 
 ## Installation
 
-### Option 1. Ask your agent to download it
+### Easy! Ask your agent to download it
 
 Send this to your agent that can run terminal commands and configure local MCP servers:
 
