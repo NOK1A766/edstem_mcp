@@ -6,24 +6,24 @@ Read Ed Discussion courses and threads from Codex or another agent that supports
 
 ## Get started
 
-Install `uv` and have your personal Ed API key ready.
+You’ll need `uv` and a personal Ed API key. The same setup command works on Windows and macOS.
 
-### Ask your agent to download it
+### Option 1. Ask your agent to download it
 
 Send this to an agent that can run terminal commands and configure local MCP servers:
 
-> Clone https://github.com/NOK1A766/edstem_mcp. Read its setup instructions and give me the command to run in my terminal. After I enter my Ed API key there, register the local EdStem MCP server in this client using the launch settings from setup.
+> Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal. After I enter my Ed API key there, register EdStem as a local `stdio` MCP server in this client.
 
-### Download from your terminal
+### Option 2. Download it from your terminal
 
-In PowerShell on Windows or Terminal on macOS, run:
+With Git installed, run these commands in PowerShell on Windows or Terminal on macOS:
 
 ```sh
 git clone https://github.com/NOK1A766/edstem_mcp.git
 cd edstem_mcp
 ```
 
-### Run setup on Windows or macOS
+### Run setup
 
 From the cloned repository, run one command:
 
@@ -31,8 +31,10 @@ From the cloned repository, run one command:
 uv run edstem-mcp setup --base-url https://edstem.org/api
 ```
 
-Enter your key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain. If your institution uses a different Ed API endpoint, use that URL with `--base-url`.
+Enter your Ed API key at the hidden prompt. Setup verifies it, saves it in Windows Credential Manager or macOS Keychain, and displays the launch settings for your agent.
 
-Setup displays one line of local MCP launch settings with the repository path, API URL, and Windows time-zone support when needed. Give that line to your agent if it needs it. The agent registers the server in its own client, and the server reads the saved key when it starts. Keep the API key in the terminal prompt.
+If your agent asks for the launch settings, share the line that setup displays. Keep the API key in the terminal. Your agent uses those settings to register EdStem in its client, so you can complete setup without editing a configuration file.
 
-Once the client has connected, try asking “Which of my Ed courses are active this year?” Rerun setup to rotate your key.
+Once connected, try asking **“Which of my Ed courses are active this year?”**
+
+If your institution uses a different Ed API endpoint, pass that URL with `--base-url`. Rerun setup to rotate your key.
