@@ -17,7 +17,7 @@ After I enter my Ed API key there, register EdStem as a local stdio MCP server i
 Or with `uv` installed, run this in PowerShell on Windows or Terminal on macOS:
 
 ```sh
-uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
+uvx edstem-mcp setup --base-url https://edstem.org/api
 ```
 and then ask your agent to run and finish the setup.
 
@@ -45,6 +45,6 @@ If you don’t have an Ed API key yet, follow this walkthrough. Ed calls it an *
 
    ![API Tokens page with an arrow pointing to Create Token](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/04-create-token.png)
 
-5. Click the copy icon before dismissing the confirmation. Ed shows the full token only once. Paste it into the hidden prompt when you run [setup](#option-2-set-up-from-your-terminal).
+5. Click the copy icon before dismissing the confirmation. Ed shows the full token only once. Paste it into the hidden prompt when you run [installation setup](#installation).
 
    ![Token confirmation with the token covered and an arrow pointing to the copy icon](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/05-copy-token.png)

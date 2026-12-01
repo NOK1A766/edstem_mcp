@@ -27,6 +27,28 @@ def _launch_arguments(project_dir: Path, *, platform: str = sys.platform) -> lis
     return [*args, "edstem-mcp"]
 
 
+def _is_ephemeral_uvx(executable: str) -> bool:
+    parts = Path(executable).parts
+    return "uv" in parts and "archive-v0" in parts
+
+
+def _launch_command(
+    source_dir: Path,
+    project_dir: Path,
+    *,
+    executable: str | None = None,
+    platform: str = sys.platform,
+) -> tuple[str, list[str]]:
+    if source_dir.name == "src" and (project_dir / "pyproject.toml").is_file():
+        return shutil.which("uv") or "uv", _launch_arguments(
+            project_dir, platform=platform
+        )
+    python_bin = executable or sys.executable
+    if _is_ephemeral_uvx(python_bin):
+        return shutil.which("uvx") or "uvx", ["edstem-mcp"]
+    return python_bin, ["-m", "edstem_mcp"]
+
+
 def setup(*, base_url: str | None = None) -> None:
     if not sys.stdin.isatty():
         raise AuthError("Run setup in an interactive terminal.")
@@ -66,12 +88,7 @@ def setup(*, base_url: str | None = None) -> None:
     sys.stderr.write(f"EdStem API key verified and saved in {store_name}.\n")
     source_dir = Path(__file__).resolve().parents[1]
     project_dir = source_dir.parent
-    if source_dir.name == "src" and (project_dir / "pyproject.toml").is_file():
-        command = shutil.which("uv") or "uv"
-        args = _launch_arguments(project_dir)
-    else:
-        command = sys.executable
-        args = ["-m", "edstem_mcp"]
+    command, args = _launch_command(source_dir, project_dir)
     launch = {
         "command": command,
         "args": args,
