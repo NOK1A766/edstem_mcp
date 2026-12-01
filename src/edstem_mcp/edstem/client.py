@@ -69,19 +69,26 @@ class EdStemClient:
             raise UpstreamError(
                 f"EdStem redirected the API request (HTTP {response.status_code}). Check EDSTEM_BASE_URL."
             )
-        if response.status_code in (401, 403):
-            raise AuthError(
-                "EdStem rejected EDSTEM_TOKEN. Check your personal API key."
-            )
-        if response.status_code == 400:
+        error_code = None
+        if response.status_code in (400, 403):
             try:
                 error = response.json()
             except ValueError:
                 error = None
-            if isinstance(error, dict) and error.get("code") == "bad_token":
-                raise AuthError(
-                    "EdStem rejected EDSTEM_TOKEN. Check your personal API key."
-                )
+            if isinstance(error, dict):
+                error_code = error.get("code")
+        if (
+            response.status_code == 403
+            and error_code == "unknown"
+            and path.startswith("courses/")
+        ):
+            raise NotFoundError(
+                "The requested EdStem course was not found or is inaccessible."
+            )
+        if response.status_code in (401, 403) or error_code == "bad_token":
+            raise AuthError(
+                "EdStem rejected EDSTEM_TOKEN. Check your personal API key."
+            )
         if response.status_code == 404:
             raise NotFoundError("The requested EdStem resource was not found.")
         if not response.is_success:

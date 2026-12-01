@@ -205,7 +205,10 @@ class StaffThreadsTests(unittest.IsolatedAsyncioTestCase):
                 return httpx2.Response(
                     200,
                     json={
-                        "threads": [thread(501, 1), thread(502, 2)],
+                        "threads": [
+                            thread(501, 1, is_anonymous=True, user_id=None),
+                            thread(502, 2),
+                        ],
                         "has_more": False,
                     },
                 )
@@ -252,15 +255,73 @@ class StaffThreadsTests(unittest.IsolatedAsyncioTestCase):
                     },
                 )
             if request.url.path == "/api/threads/501":
-                return httpx2.Response(200, json=detail(501, 1, reply_count=3))
+                return httpx2.Response(
+                    200,
+                    json={"thread": detail(501, 1, reply_count=3), "has_more": True},
+                )
             self.fail(f"Unexpected request: {request.url}")
 
         async with connect(respond) as client:
             result = await client.call_tool("edstem_staff_threads", {"course_id": 42})
         self.assertTrue(result.is_error)
-        self.assertIn(
-            "fewer replies than its reported reply count", str(result.content)
+        self.assertIn("more replies without a next offset", str(result.content))
+
+    async def test_visible_reply_tree_can_differ_from_the_reported_count(self) -> None:
+        def respond(request: httpx2.Request) -> httpx2.Response:
+            if request.url.path == COURSE_PATH:
+                return httpx2.Response(
+                    200,
+                    json={
+                        "threads": [
+                            thread(501, 1, user={"course_role": "lecturer"}),
+                        ],
+                        "has_more": False,
+                    },
+                )
+            if request.url.path == "/api/threads/501":
+                return httpx2.Response(
+                    200,
+                    json={
+                        "thread": detail(
+                            501,
+                            1,
+                            reply_count=3,
+                            answers=None,
+                            comments=[{"id": 10, "document": "The only visible reply"}],
+                        )
+                    },
+                )
+            self.fail(f"Unexpected request: {request.url}")
+
+        async with connect(respond) as client:
+            result = await client.call_tool("edstem_staff_threads", {"course_id": 42})
+        self.assertFalse(result.is_error, result.content)
+        assert result.structured_content is not None
+        replies = result.structured_content["threads"][0]["replies"]
+        self.assertEqual(
+            [reply["document"] for reply in replies], ["The only visible reply"]
         )
+
+    async def test_missing_reply_collections_still_fail(self) -> None:
+        def respond(request: httpx2.Request) -> httpx2.Response:
+            if request.url.path == COURSE_PATH:
+                return httpx2.Response(
+                    200,
+                    json={
+                        "threads": [thread(501, 1, user={"course_role": "lecturer"})],
+                        "has_more": False,
+                    },
+                )
+            if request.url.path == "/api/threads/501":
+                payload = detail(501, 1, reply_count=1)
+                del payload["answers"], payload["comments"]
+                return httpx2.Response(200, json={"thread": payload})
+            self.fail(f"Unexpected request: {request.url}")
+
+        async with connect(respond) as client:
+            result = await client.call_tool("edstem_staff_threads", {"course_id": 42})
+        self.assertTrue(result.is_error)
+        self.assertIn("omitted reply data", str(result.content))
 
     async def test_empty_missing_auth_and_malformed_results_are_explicit_errors(
         self,
@@ -268,6 +329,10 @@ class StaffThreadsTests(unittest.IsolatedAsyncioTestCase):
         cases = [
             (httpx2.Response(200, json={"threads": []}), "No visible unpinned"),
             (httpx2.Response(404), "resource was not found"),
+            (
+                httpx2.Response(403, json={"code": "unknown"}),
+                "course was not found or is inaccessible",
+            ),
             (httpx2.Response(401), "rejected EDSTEM_TOKEN"),
             (httpx2.Response(200, json={"threads": [{"id": 3}]}), "invalid thread"),
         ]

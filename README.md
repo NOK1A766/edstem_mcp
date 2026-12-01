@@ -31,6 +31,7 @@ Configure the MCP server under the same OS user account, with the absolute path 
 [mcp_servers.edstem]
 command = "uv"
 args = ["--directory", "/absolute/path/to/edstem_mcp", "run", "edstem-mcp"]
+tool_timeout_sec = 600
 ```
 
 On Windows, use a path such as `C:/Users/you/edstem_mcp`. Add `--with tzdata` to the server launch so Python can resolve the Sydney timezone used by course lookup:
@@ -39,6 +40,7 @@ On Windows, use a path such as `C:/Users/you/edstem_mcp`. Add `--with tzdata` to
 [mcp_servers.edstem]
 command = "uv"
 args = ["--directory", "C:/Users/you/edstem_mcp", "run", "--with", "tzdata", "edstem-mcp"]
+tool_timeout_sec = 600
 ```
 
 If you used the global API URL during setup, add the matching override:
@@ -49,5 +51,7 @@ EDSTEM_BASE_URL = "https://edstem.org/api"
 ```
 
 On any platform, you can supply `EDSTEM_TOKEN` in the MCP server's launch environment. An explicitly configured token takes precedence over the saved key. Remove an existing `EDSTEM_TOKEN` setting to use the stored key.
+
+Full-history tools can take several minutes on a large course because they fetch the full replies for each matching thread. The Codex timeout in the examples allows time for those requests. [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
 
 Use the same checkout and Python environment for setup and MCP startup. If macOS denies Keychain access after a Python change, open Keychain Access and check the access settings for the `edstem-mcp` item whose account is your API URL.

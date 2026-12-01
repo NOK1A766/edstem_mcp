@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from typing import TypeVar
 
 from pydantic import BaseModel, NonNegativeInt, PositiveInt, ValidationError
@@ -141,12 +141,6 @@ def _merge_replies(first: list[Reply], next_page: list[Reply]) -> list[Reply]:
     return list(merged.values())
 
 
-def _reply_ids(replies: list[Reply]) -> Iterator[int]:
-    for reply in replies:
-        yield reply.id
-        yield from _reply_ids(reply.comments or [])
-
-
 async def get_thread(
     client: EdStemClient, header: ThreadHeader
 ) -> tuple[ThreadDetail, str | None]:
@@ -156,6 +150,7 @@ async def get_thread(
     role = None
     answers: list[Reply] = []
     comments: list[Reply] = []
+    has_reply_collections = False
     while True:
         params = {"offset": offset} if offset is not None else None
         payload = await client.get_json(path, params=params)
@@ -182,6 +177,7 @@ async def get_thread(
         role = role or _role(thread, _roles(page.users))
         answers = _merge_replies(answers, thread.answers or [])
         comments = _merge_replies(comments, thread.comments or [])
+        has_reply_collections |= bool(thread.model_fields_set & {"answers", "comments"})
         if page.next_offset is None:
             if page.has_more:
                 raise UpstreamError(
@@ -190,12 +186,10 @@ async def get_thread(
             expected_count = detail.reply_count
             if expected_count is None:
                 expected_count = header.reply_count
-            if (
-                expected_count
-                and len(set(_reply_ids(answers + comments))) < expected_count
-            ):
+            # The reported count can differ from the reply tree visible to this user.
+            if expected_count and not has_reply_collections:
                 raise UpstreamError(
-                    "EdStem returned fewer replies than its reported reply count."
+                    "EdStem omitted reply data for a thread with replies."
                 )
             return detail.model_copy(
                 update={"answers": answers, "comments": comments}
