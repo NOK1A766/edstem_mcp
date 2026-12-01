@@ -8,7 +8,7 @@ Read Ed Discussion courses and threads from your agent that supports local `stdi
 
 ### Option 1. Ask your agent to download it
 
-Send this to an agent that can run terminal commands and configure local MCP servers:
+Send this to your agent that can run terminal commands and configure local MCP servers:
 
 ```text
 Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal.
