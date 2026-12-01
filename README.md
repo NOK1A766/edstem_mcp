@@ -1,46 +1,39 @@
 # EdStem MCP
 
-![EdStem MCP — Read EdStem discussions in Codex](assets/edstem-mcp-banner.png)
+![EdStem MCP — Read EdStem discussions in Codex](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/edstem-mcp-banner.png)
 
 Read Ed Discussion courses and threads from your agent that supports local `stdio` MCP servers.
 
-## Get started
+## Run from PyPI with uvx
 
-You’ll need `uv` and a personal Ed API key. The same setup command works on Windows and macOS.
+You’ll need `uv` and a personal Ed API key. `uvx` fetches and runs EdStem MCP directly from PyPI. [View EdStem MCP on PyPI](https://pypi.org/project/edstem-mcp/).
 
-### Option 1. Ask your agent to download it
+### Option 1. Ask your agent to set it up
 
 Send this to an agent that can run terminal commands and configure local MCP servers:
 
 ```text
-Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal.
-After I enter my Ed API key there, register EdStem as a local stdio MCP server in this client.
+Ask me to run this in my terminal:
+uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
+After I enter my Ed API key there, register uvx --with tzdata edstem-mcp as a local stdio MCP server
+in this client with EDSTEM_BASE_URL=https://edstem.org/api in its environment.
 ```
 
-### Option 2. Download it from your terminal
+### Option 2. Set up from your terminal
 
-With Git installed, run these commands in PowerShell on Windows or Terminal on macOS:
+With `uv` installed, run this in PowerShell on Windows or Terminal on macOS:
 
 ```sh
-git clone https://github.com/NOK1A766/edstem_mcp.git
-cd edstem_mcp
+uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
 ```
 
-### Run setup
+Enter your Ed API key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain.
 
-From the cloned repository, run one command:
-
-```sh
-uv run edstem-mcp setup --base-url https://edstem.org/api
-```
-
-Enter your Ed API key at the hidden prompt. Setup verifies it, saves it in Windows Credential Manager or macOS Keychain, and displays the launch settings for your agent.
-
-If your agent asks for the launch settings, share the line that setup displays. Keep the API key in the terminal. Your agent uses those settings to register EdStem in its client, so you can complete setup without editing a configuration file.
+Ask your agent to register `uvx --with tzdata edstem-mcp` as a local `stdio` MCP server and set `EDSTEM_BASE_URL=https://edstem.org/api` in the server’s environment.
 
 Once connected, try asking **“Which of my Ed courses are active this year?”**
 
-If your institution uses a different Ed API endpoint, pass that URL with `--base-url`. Rerun setup to rotate your key.
+If your institution uses a different Ed API endpoint, use that URL in both setup and the server environment. Rerun setup to rotate your key.
 
 ## How to create an Ed API key
 
@@ -48,20 +41,20 @@ If you don’t have an Ed API key yet, follow this walkthrough. Ed calls it an *
 
 1. Sign in to Ed and click your profile icon in the top-right corner of the dashboard.
 
-   ![Ed dashboard with the profile icon in the top-right corner](assets/api-key/01-dashboard.png)
+   ![Ed dashboard with the profile icon in the top-right corner](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/01-dashboard.png)
 
 2. Select **Settings** from the profile menu.
 
-   <img src="assets/api-key/02-settings.png" alt="Profile menu with an arrow pointing to Settings" width="460">
+   <img src="https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/02-settings.png" alt="Profile menu with an arrow pointing to Settings" width="460">
 
 3. Select **API Tokens** in the Settings sidebar.
 
-   <img src="assets/api-key/03-api-tokens.png" alt="Settings sidebar with an arrow pointing to API Tokens" width="435">
+   <img src="https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/03-api-tokens.png" alt="Settings sidebar with an arrow pointing to API Tokens" width="435">
 
 4. Click **Create Token**.
 
-   ![API Tokens page with an arrow pointing to Create Token](assets/api-key/04-create-token.png)
+   ![API Tokens page with an arrow pointing to Create Token](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/04-create-token.png)
 
-5. Click the copy icon before dismissing the confirmation. Ed shows the full token only once. Paste it into the hidden prompt when you run [setup](#run-setup).
+5. Click the copy icon before dismissing the confirmation. Ed shows the full token only once. Paste it into the hidden prompt when you run [setup](#option-2-set-up-from-your-terminal).
 
-   ![Token confirmation with the token covered and an arrow pointing to the copy icon](assets/api-key/05-copy-token.png)
+   ![Token confirmation with the token covered and an arrow pointing to the copy icon](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/api-key/05-copy-token.png)
