@@ -33,7 +33,15 @@ uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
 
 Enter your Ed API key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain.
 
-Ask your agent to register `uvx --with tzdata edstem-mcp` as a local `stdio` MCP server and set `EDSTEM_BASE_URL=https://edstem.org/api` in the server’s environment.
+Once setup finishes, paste this prompt into your agent’s chat:
+
+```text
+I’ve completed EdStem MCP setup. Register EdStem as a local stdio MCP server.
+Use this launch command:
+uvx --with tzdata edstem-mcp
+
+Set EDSTEM_BASE_URL=https://edstem.org/api in the server environment.
+```
 
 Once connected, try asking **“Which of my Ed courses are active this year?”**
 
