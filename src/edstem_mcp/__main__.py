@@ -27,16 +27,15 @@ def main() -> None:
         parser.add_argument(
             "command",
             choices=["setup"],
-            help="verify and save an API key on macOS or Windows, and register Codex",
+            help="verify and save an API key on macOS or Windows",
         )
         parser.add_argument(
-            "--skip-codex-config",
-            action="store_true",
-            help="save the API key without modifying Codex's config.toml",
+            "--base-url",
+            help="use this HTTPS Ed API URL for setup and include it in the launch settings",
         )
         args = parser.parse_args()
         try:
-            setup(skip_codex_config=args.skip_codex_config)
+            setup(base_url=args.base_url)
         except KeyboardInterrupt:
             logger.error("EdStem setup cancelled.")
             raise SystemExit(130) from None

@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -106,7 +107,11 @@ class SetupTests(unittest.TestCase):
                         "edstem_mcp.credentials.store_name",
                         return_value="Windows Credential Manager",
                     ),
-                    patch("edstem_mcp.setup.getpass", return_value="entered-key"),
+                    patch("edstem_mcp.setup.getpass", return_value="entered-key") as ask,
+                    patch(
+                        "edstem_mcp.setup.sys.stdin.readline",
+                        side_effect=AssertionError("Unexpected confirmation"),
+                    ),
                     patch(
                         "edstem_mcp.credentials.save_token",
                         side_effect=lambda *_, events=events: events.append("save"),
@@ -134,10 +139,28 @@ class SetupTests(unittest.TestCase):
                             setup()
                         stderr.write.assert_not_called()
                     else:
-                        setup()
+                        setup(base_url=API_URL)
                         save.assert_called_once_with(API_URL, "entered-key")
                         load.assert_called_once_with(API_URL)
+                        ask.assert_called_once_with("EdStem API key: ")
                         self.assertEqual(events, ["verify", "save"])
-                        stderr.write.assert_called_once_with(
-                            "EdStem API key verified and saved in Windows Credential Manager.\n"
+                        output = "".join(
+                            call.args[0] for call in stderr.write.call_args_list
                         )
+                        launch = json.loads(output.splitlines()[-1])
+                        self.assertEqual(launch["env"], {"EDSTEM_BASE_URL": API_URL})
+                        project = Path(__file__).resolve().parents[1]
+                        self.assertEqual(
+                            launch["args"][:3], ["--directory", project.as_posix(), "run"]
+                        )
+                        self.assertEqual(launch["args"][-1], "edstem-mcp")
+                        self.assertNotIn("entered-key", output)
+
+    def test_windows_launch_arguments_include_timezone_data(self) -> None:
+        from edstem_mcp.setup import _launch_arguments
+
+        folder = Path("folder with spaces / 🚀")
+        self.assertEqual(
+            _launch_arguments(folder, platform="win32"),
+            ["--directory", folder.as_posix(), "run", "--with", "tzdata", "edstem-mcp"],
+        )

@@ -1,19 +1,14 @@
 import asyncio
+import json
+import shutil
 import sys
 import warnings
 from getpass import GetPassWarning, getpass
+from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import AnyHttpUrl, SecretStr
 
 from edstem_mcp import credentials
-from edstem_mcp.codex_config import (
-    DEFAULT_BASE_URL,
-    CodexConfigError,
-    codex_config_path,
-    project_directory,
-    render_server_block,
-    upsert_codex_config,
-)
 from edstem_mcp.config import Settings
 from edstem_mcp.edstem.client import EdStemClient
 from edstem_mcp.edstem.courses import list_enrolments
@@ -25,43 +20,14 @@ async def _verify(settings: Settings) -> None:
         await list_enrolments(client)
 
 
-def _confirm_codex_registration(config_path: str) -> bool:
-    sys.stderr.write(f"Register edstem MCP server in {config_path}? [Y/n]: ")
-    sys.stderr.flush()
-    answer = sys.stdin.readline()
-    if not answer:
-        return False
-    return answer.strip().lower() in {"", "y", "yes"}
+def _launch_arguments(project_dir: Path, *, platform: str = sys.platform) -> list[str]:
+    args = ["--directory", project_dir.as_posix(), "run"]
+    if platform == "win32":
+        args.extend(["--with", "tzdata"])
+    return [*args, "edstem-mcp"]
 
 
-def _configure_codex(api_url: str, *, skip_codex_config: bool) -> None:
-    config_path = codex_config_path()
-    custom_url = api_url if api_url != DEFAULT_BASE_URL else None
-    server_block = render_server_block(project_directory(), base_url=custom_url)
-
-    if skip_codex_config or not _confirm_codex_registration(str(config_path)):
-        sys.stderr.write(
-            f"\nSkipped automatic Codex config update. Add this to {config_path}:\n\n"
-            f"{server_block}"
-        )
-        return
-
-    try:
-        action = upsert_codex_config(config_path, server_block)
-    except (CodexConfigError, OSError) as exc:
-        sys.stderr.write(
-            f"Could not update {config_path} automatically: {exc}\n"
-            f"Add this block manually:\n\n{server_block}"
-        )
-        return
-
-    verb = "Updated" if action == "updated" else "Added"
-    sys.stderr.write(
-        f"{verb} [mcp_servers.edstem] in {config_path}. Restart Codex to use it.\n"
-    )
-
-
-def setup(*, skip_codex_config: bool = False) -> None:
+def setup(*, base_url: str | None = None) -> None:
     if not sys.stdin.isatty():
         raise AuthError("Run setup in an interactive terminal.")
     store_name = credentials.store_name()
@@ -79,7 +45,12 @@ def setup(*, skip_codex_config: bool = False) -> None:
         except GetPassWarning:
             raise AuthError("This terminal cannot safely hide the API key.") from None
 
-    settings = Settings(token=SecretStr(token))
+    secret = SecretStr(token)
+    settings = (
+        Settings(token=secret)
+        if base_url is None
+        else Settings(token=secret, base_url=AnyHttpUrl(base_url))
+    )
     asyncio.run(_verify(settings))
     api_url = settings.credential_url
     credentials.save_token(api_url, token)
@@ -93,4 +64,15 @@ def setup(*, skip_codex_config: bool = False) -> None:
             "Check access to the edstem-mcp credential or set EDSTEM_TOKEN."
         )
     sys.stderr.write(f"EdStem API key verified and saved in {store_name}.\n")
-    _configure_codex(api_url, skip_codex_config=skip_codex_config)
+    project_dir = Path(__file__).resolve().parents[2]
+    if not (project_dir / "pyproject.toml").is_file():
+        project_dir = Path.cwd().resolve()
+    launch = {
+        "command": shutil.which("uv") or "uv",
+        "args": _launch_arguments(project_dir),
+        "env": {"EDSTEM_BASE_URL": api_url},
+    }
+    sys.stderr.write(
+        "Local stdio MCP launch settings. Give this line to your agent if needed.\n"
+        f"{json.dumps(launch)}\n"
+    )

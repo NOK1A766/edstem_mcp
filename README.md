@@ -2,58 +2,37 @@
 
 ![EdStem MCP — Read EdStem discussions in Codex](assets/edstem-mcp-banner.png)
 
-Read EdStem courses and discussions in Codex using your personal Ed API key.
+Read Ed Discussion courses and threads from Codex or another agent that supports local `stdio` MCP servers.
 
-## Quick setup (Windows & macOS)
+## Get started
 
-From your checkout, run:
+Install `uv` and have your personal Ed API key ready.
 
-```sh
-uv run edstem-mcp setup
-```
+### Ask your agent to download it
 
-1. Paste your EdStem API key at the hidden prompt.
-2. Setup verifies the key against EdStem and saves it in **macOS Keychain** or **Windows Credential Manager**.
-3. Press Enter to automatically add `[mcp_servers.edstem]` (with your checkout path, `tool_timeout_sec = 600`, and `--with tzdata` on Windows) to `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`).
-4. Restart Codex.
+Send this to an agent that can run terminal commands and configure local MCP servers:
 
-## If the Australian API redirects
+> Clone https://github.com/NOK1A766/edstem_mcp. Read its setup instructions and give me the command to run in my terminal. After I enter my Ed API key there, register the local EdStem MCP server in this client using the launch settings from setup.
 
-On Windows (PowerShell):
+### Download from your terminal
 
-```powershell
-$env:EDSTEM_BASE_URL = "https://edstem.org/api"
-uv run edstem-mcp setup
-```
-
-On macOS:
+In PowerShell on Windows or Terminal on macOS, run:
 
 ```sh
-EDSTEM_BASE_URL=https://edstem.org/api uv run edstem-mcp setup
+git clone https://github.com/NOK1A766/edstem_mcp.git
+cd edstem_mcp
 ```
 
-Setup will also write the matching `[mcp_servers.edstem.env]` override into Codex's `config.toml` automatically.
+### Run setup on Windows or macOS
 
-## Manual Codex configuration
+From the cloned repository, run one command:
 
-To save your key without editing Codex's config file, pass `--skip-codex-config` (`uv run edstem-mcp setup --skip-codex-config`). Setup will print the exact TOML block for your OS so you can paste it into `~/.codex/config.toml` yourself:
-
-**Windows:**
-
-```toml
-[mcp_servers.edstem]
-command = "uv"
-args = ["--directory", "C:/Users/you/edstem_mcp", "run", "--with", "tzdata", "edstem-mcp"]
-tool_timeout_sec = 600
+```sh
+uv run edstem-mcp setup --base-url https://edstem.org/api
 ```
 
-**macOS:**
+Enter your key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain. If your institution uses a different Ed API endpoint, use that URL with `--base-url`.
 
-```toml
-[mcp_servers.edstem]
-command = "uv"
-args = ["--directory", "/Users/you/edstem_mcp", "run", "edstem-mcp"]
-tool_timeout_sec = 600
-```
+Setup displays one line of local MCP launch settings with the repository path, API URL, and Windows time-zone support when needed. Give that line to your agent if it needs it. The agent registers the server in its own client, and the server reads the saved key when it starts. Keep the API key in the terminal prompt.
 
-Rerun `uv run edstem-mcp setup` after rotating your key. If you set `EDSTEM_TOKEN` in the server environment, it takes precedence over the saved key.
+Once the client has connected, try asking “Which of my Ed courses are active this year?” Rerun setup to rotate your key.
