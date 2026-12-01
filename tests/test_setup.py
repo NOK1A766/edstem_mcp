@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx2
+from pydantic import AnyHttpUrl, SecretStr, ValidationError
 
 from edstem_mcp.config import Settings
 from edstem_mcp.errors import AuthError
@@ -14,10 +15,23 @@ API_URL = "https://edstem.org/api"
 
 
 class CredentialSettingsTests(unittest.TestCase):
+    def test_distinct_api_routes_get_distinct_credential_urls(self) -> None:
+        token = SecretStr("env-key")
+        base = Settings(token=token, base_url=AnyHttpUrl(API_URL))
+        distinct = Settings(token=token, base_url=AnyHttpUrl(f"{API_URL}//"))
+        self.assertNotEqual(base.credential_url, distinct.credential_url)
+
+    def test_url_cannot_supply_basic_auth_in_place_of_the_token(self) -> None:
+        with self.assertRaisesRegex(ValidationError, "must not contain credentials"):
+            Settings(
+                token=SecretStr("env-key"),
+                base_url=AnyHttpUrl("https://example:password@edstem.org/api"),
+            )
+
     def test_explicit_environment_token_takes_precedence(self) -> None:
         with (
             patch.dict(os.environ, {"EDSTEM_TOKEN": "env-key"}, clear=True),
-            patch("edstem_mcp.keychain.load_token") as load_token,
+            patch("edstem_mcp.credentials.load_token") as load_token,
         ):
             self.assertEqual(Settings().token.get_secret_value(), "env-key")
             os.environ["EDSTEM_TOKEN"] = ""
@@ -28,7 +42,9 @@ class CredentialSettingsTests(unittest.TestCase):
     def test_missing_environment_token_reads_only_the_configured_url(self) -> None:
         with (
             patch.dict(os.environ, {"EDSTEM_BASE_URL": f"{API_URL}/"}, clear=True),
-            patch("edstem_mcp.keychain.load_token", return_value="saved-key") as load,
+            patch(
+                "edstem_mcp.credentials.load_token", return_value="saved-key"
+            ) as load,
         ):
             self.assertEqual(Settings().token.get_secret_value(), "saved-key")
         load.assert_called_once_with(API_URL)
@@ -36,7 +52,8 @@ class CredentialSettingsTests(unittest.TestCase):
 
 class SetupTests(unittest.TestCase):
     def test_setup_command_rejects_piped_input(self) -> None:
-        command = Path(sys.executable).with_name("edstem-mcp")
+        launcher = "edstem-mcp.exe" if sys.platform == "win32" else "edstem-mcp"
+        command = Path(sys.executable).with_name(launcher)
         result = subprocess.run(
             [str(command), "setup"],
             input="piped-secret\n",
@@ -85,14 +102,17 @@ class SetupTests(unittest.TestCase):
                         clear=True,
                     ),
                     patch("edstem_mcp.setup.sys.stdin.isatty", return_value=True),
-                    patch("edstem_mcp.keychain.is_supported", return_value=True),
+                    patch(
+                        "edstem_mcp.credentials.store_name",
+                        return_value="Windows Credential Manager",
+                    ),
                     patch("edstem_mcp.setup.getpass", return_value="entered-key"),
                     patch(
-                        "edstem_mcp.keychain.save_token",
+                        "edstem_mcp.credentials.save_token",
                         side_effect=lambda *_, events=events: events.append("save"),
                     ) as save,
                     patch(
-                        "edstem_mcp.keychain.load_token", return_value=saved_token
+                        "edstem_mcp.credentials.load_token", return_value=saved_token
                     ) as load,
                     patch.object(
                         EdStemClient,
@@ -118,3 +138,6 @@ class SetupTests(unittest.TestCase):
                         save.assert_called_once_with(API_URL, "entered-key")
                         load.assert_called_once_with(API_URL)
                         self.assertEqual(events, ["verify", "save"])
+                        stderr.write.assert_called_once_with(
+                            "EdStem API key verified and saved in Windows Credential Manager.\n"
+                        )

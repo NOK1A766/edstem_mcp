@@ -6,7 +6,6 @@ from collections.abc import Iterator
 from pydantic import ValidationError
 
 from edstem_mcp.errors import AuthError, NotFoundError, UpstreamError
-from edstem_mcp.server import mcp
 from edstem_mcp.setup import setup
 
 logger = logging.getLogger(__name__)
@@ -26,7 +25,9 @@ def main() -> None:
             description="Run the EdStem MCP server or set up an API key."
         )
         parser.add_argument(
-            "command", choices=["setup"], help="verify and save an API key on macOS"
+            "command",
+            choices=["setup"],
+            help="verify and save an API key on macOS or Windows",
         )
         parser.parse_args()
         try:
@@ -38,6 +39,8 @@ def main() -> None:
             logger.error("EdStem setup failed: %s", exc)
             raise SystemExit(1) from None
         return
+
+    from edstem_mcp.server import mcp
 
     try:
         mcp.run()

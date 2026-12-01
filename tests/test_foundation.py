@@ -22,7 +22,8 @@ class StartupTests(unittest.TestCase):
             env["EDSTEM_TOKEN"] = token
         if base_url is not None:
             env["EDSTEM_BASE_URL"] = base_url
-        command = Path(sys.executable).with_name("edstem-mcp")
+        launcher = "edstem-mcp.exe" if sys.platform == "win32" else "edstem-mcp"
+        command = Path(sys.executable).with_name(launcher)
         return subprocess.run(
             [str(command)],
             check=False,

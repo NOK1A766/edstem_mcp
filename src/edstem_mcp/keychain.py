@@ -8,6 +8,7 @@ from threading import Lock
 
 from edstem_mcp.errors import AuthError
 
+NAME = "macOS Keychain"
 _SERVICE = b"edstem-mcp"
 _DUPLICATE_ITEM = -25299
 _ITEM_NOT_FOUND = -25300
