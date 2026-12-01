@@ -64,12 +64,17 @@ def setup(*, base_url: str | None = None) -> None:
             "Check access to the edstem-mcp credential or set EDSTEM_TOKEN."
         )
     sys.stderr.write(f"EdStem API key verified and saved in {store_name}.\n")
-    project_dir = Path(__file__).resolve().parents[2]
-    if not (project_dir / "pyproject.toml").is_file():
-        project_dir = Path.cwd().resolve()
+    source_dir = Path(__file__).resolve().parents[1]
+    project_dir = source_dir.parent
+    if source_dir.name == "src" and (project_dir / "pyproject.toml").is_file():
+        command = shutil.which("uv") or "uv"
+        args = _launch_arguments(project_dir)
+    else:
+        command = sys.executable
+        args = ["-m", "edstem_mcp"]
     launch = {
-        "command": shutil.which("uv") or "uv",
-        "args": _launch_arguments(project_dir),
+        "command": command,
+        "args": args,
         "env": {"EDSTEM_BASE_URL": api_url},
     }
     sys.stderr.write(

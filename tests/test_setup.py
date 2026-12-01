@@ -4,6 +4,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import httpx2
@@ -52,6 +53,33 @@ class CredentialSettingsTests(unittest.TestCase):
 
 
 class SetupTests(unittest.TestCase):
+    def test_installed_setup_launches_with_the_installed_python(self) -> None:
+        from edstem_mcp.setup import setup
+
+        with TemporaryDirectory() as temporary:
+            module = Path(temporary) / "site-packages" / "edstem_mcp" / "setup.py"
+            with (
+                patch("edstem_mcp.setup.__file__", str(module)),
+                patch("edstem_mcp.setup.sys.stdin.isatty", return_value=True),
+                patch("edstem_mcp.setup.getpass", return_value="entered-key"),
+                patch("edstem_mcp.setup._verify"),
+                patch("edstem_mcp.credentials.store_name", return_value="Test store"),
+                patch("edstem_mcp.credentials.save_token"),
+                patch("edstem_mcp.credentials.load_token", return_value="entered-key"),
+                patch("edstem_mcp.setup.sys.stderr") as stderr,
+            ):
+                setup(base_url=API_URL)
+
+        output = stderr.write.call_args.args[0]
+        self.assertEqual(
+            json.loads(output.splitlines()[-1]),
+            {
+                "command": sys.executable,
+                "args": ["-m", "edstem_mcp"],
+                "env": {"EDSTEM_BASE_URL": API_URL},
+            },
+        )
+
     def test_setup_command_rejects_piped_input(self) -> None:
         launcher = "edstem-mcp.exe" if sys.platform == "win32" else "edstem-mcp"
         command = Path(sys.executable).with_name(launcher)

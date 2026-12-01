@@ -1,0 +1,10 @@
+*
+!Dockerfile
+!README.md
+!pyproject.toml
+!src/
+!src/edstem_mcp/
+!src/edstem_mcp/**
+**/.env*
+**/__pycache__/
+**/*.py[cod]

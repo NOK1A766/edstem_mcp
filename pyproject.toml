@@ -4,11 +4,22 @@ version = "0.1.0"
 description = "Read-only MCP server for EdStem courses and discussion threads"
 readme = "README.md"
 requires-python = ">=3.11"
+keywords = ["edstem", "ed-discussion", "mcp"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Education",
+]
 dependencies = [
     "httpx2",
     "mcp[cli]>=2.3.0",
     "pydantic-settings",
 ]
+
+[project.urls]
+Homepage = "https://github.com/NOK1A766/edstem_mcp"
+Issues = "https://github.com/NOK1A766/edstem_mcp/issues"
 
 [project.scripts]
 edstem-mcp = "edstem_mcp.__main__:main"
