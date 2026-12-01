@@ -33,7 +33,27 @@ uvx --with tzdata edstem-mcp setup --base-url https://edstem.org/api
 
 Enter your Ed API key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager or macOS Keychain.
 
-Once setup finishes, paste this prompt into your agent’s chat:
+Once setup finishes, choose one way to register the MCP server.
+
+#### Method 1. Register it manually
+
+For Codex, add this to `~/.codex/config.toml` (or `$CODEX_HOME/config.toml` if you set `CODEX_HOME`):
+
+```toml
+[mcp_servers.edstem]
+command = "uvx"
+args = ["--with", "tzdata", "edstem-mcp"]
+tool_timeout_sec = 600
+
+[mcp_servers.edstem.env]
+EDSTEM_BASE_URL = "https://edstem.org/api"
+```
+
+For another MCP client, enter the same command, arguments, and environment variable in its local `stdio` server settings.
+
+#### Method 2. Ask your agent to register it
+
+Paste this prompt into your agent’s chat:
 
 ```text
 I’ve completed EdStem MCP setup. Register EdStem as a local stdio MCP server.
