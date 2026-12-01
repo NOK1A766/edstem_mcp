@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, PositiveInt
+from pydantic import BaseModel, NonNegativeInt, PositiveInt
 
 
 class CourseSummary(BaseModel):
@@ -15,3 +15,25 @@ class CourseSummary(BaseModel):
 
 class CourseList(BaseModel):
     courses: list[CourseSummary]
+
+
+class ThreadReply(BaseModel):
+    id: PositiveInt
+    kind: Literal["answer", "comment"]
+    document: str | None
+    content: str | None
+    replies: list["ThreadReply"]
+
+
+class ThreadResult(BaseModel):
+    thread_number: PositiveInt
+    title: str
+    author_role: str | None
+    original_post: str
+    star_count: NonNegativeInt
+    like_count: NonNegativeInt
+    replies: list[ThreadReply]
+
+
+class ThreadList(BaseModel):
+    threads: list[ThreadResult]
