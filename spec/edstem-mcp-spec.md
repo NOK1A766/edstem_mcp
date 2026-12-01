@@ -14,7 +14,7 @@
 
 **Course lookup.** `edstem_list_courses` MUST return only active enrolments whose EdStem course year matches the current calendar year in `Australia/Sydney`. A course with an unknown year cannot match. The tool accepts only an optional case-insensitive `query` substring filter on course code and name. Each matching offering includes its course ID, code, name, year, session, status, and role.
 
-**Rolling windows.** The ranking tools MUST filter by thread creation time. An `N`-day window runs from `N × 24` hours before the call through the call time, inclusive. Rank matching threads by their lifetime counts for the selected metric.
+**Rolling windows.** The windowed ranking tools (requirements 2 and 3) MUST filter by thread creation time. An `N`-day window runs from `N × 24` hours before the call through the call time, inclusive. Rank matching threads by their lifetime counts for the selected metric.
 
 ### 2. Highest-viewed threads — last 7 / 14 / 30 days
 
@@ -26,9 +26,9 @@ Each result MUST include the author's course role when EdStem provides it. When 
 
 The MCP tool MUST return the highest-replied threads for a rolling window chosen from **3, 7, or 14 days**. Results MUST be ordered by reply count, descending.
 
-### 4. Highest stars and likes — last 7 / 14 / 30 days
+### 4. Highest likes — entire course history
 
-The MCP tool MUST rank threads by **stars** or **likes**, descending, for a rolling window chosen from **7, 14, or 30 days**. The caller chooses the metric. Results MUST report both counts separately. The likes count comes from EdStem's `vote_count` field.
+The MCP tool MUST rank all visible threads in the selected course by **likes** (from EdStem's `vote_count` field), descending, with no day limit (across the entire course history).
 
 ### 5. Lecturer and tutor threads
 
@@ -45,10 +45,10 @@ Every thread returned by requirements 2–5 MUST include these fields.
 
 Codex MUST use the returned post and replies to write a short, clearly labelled, faithful summary when presenting each thread. Summary generation takes place in Codex after the tool call.
 
-**Definition of done.** With a valid personal Ed API key against a real course, tools 2–4 rank threads correctly for their supported windows, and tool 5 returns all matching staff threads across the course history. Bad credentials, unknown courses, no matching threads, and upstream failures each produce explicit, distinguishable errors. Codex presents the original post and a clearly labelled summary for each returned thread.
+**Definition of done.** With a valid personal Ed API key against a real course, tools 2 and 3 rank threads correctly for their supported windows, tool 4 ranks all visible threads in the course by likes across the course history, and tool 5 returns all matching staff threads across the course history. Bad credentials, unknown courses, no matching threads, and upstream failures each produce explicit, distinguishable errors. Codex presents the original post and a clearly labelled summary for each returned thread.
 
 ### Implementation notes
 
 - Confirm the count field names against a live response. Rank client-side when the API does not support sorting by the requested metric.
 - Send only GET requests.
-- Respect rate limits and follow pagination to retrieve every page needed for the selected window or the entire course history for the staff tool. Retrieve all reply pages for returned threads.
+- Respect rate limits and follow pagination to retrieve every page needed for the selected window, or the entire course history for the likes ranking and staff tools. Retrieve all reply pages for returned threads.

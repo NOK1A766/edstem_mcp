@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local credentials, caches, and workstation files
+.env
+.env.*
+!.env.example
+.DS_Store
+.ruff_cache/
+HANDOFF.md

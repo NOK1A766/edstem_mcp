@@ -6,10 +6,6 @@ Two sources of truth — do not blur them:
 - `spec/edstem-mcp-spec.md` — **WHAT** to build. Behaviour changes start there.
 - `AGENTS.md` (this file) — **WHERE** code lives and **HOW** to verify it.
 
-## Current state
-
-Scaffold only: `src/edstem_mcp/__init__.py` still holds the `uv` stub `main()` that prints to stdout. Everything in **Layout** below except `__init__.py` must be created. Delete this section once the layout exists and `HANDOFF.md` has been removed.
-
 ## Layout (authoritative)
 
 | Path | Responsibility |
@@ -41,7 +37,7 @@ Scaffold only: `src/edstem_mcp/__init__.py` still holds the `uv` stub `main()` t
 | `edstem_list_courses` | Maps active, current-year course names/codes to `course_id` (`course_id`, `code`, `name`, `year`, `session`, `status`, `role`) | Optional `query` substring filter |
 | `edstem_top_viewed_threads` | view count, with author role for highlighting tutor threads | 7 / 14 / 30 days |
 | `edstem_top_replied_threads` | reply count | 3 / 7 / 14 days |
-| `edstem_top_rated_threads` | stars or likes (`metric`) | 7 / 14 / 30 days |
+| `edstem_top_rated_threads` | likes (`vote_count`) | Entire course history (no day limit) |
 | `edstem_staff_threads` | unpinned lecturer and tutor threads with author roles | Entire course history |
 
 **Course name → `course_id` workflow.** When the user names a course without a known `course_id`, Codex asks the user for the ID and reuses the confirmed mapping within the current chat. Each thread call takes one explicit `course_id`. `edstem_list_courses` can help the user find it.
