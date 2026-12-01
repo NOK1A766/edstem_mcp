@@ -1,5 +1,7 @@
 # EdStem MCP
 
+![EdStem MCP — Read EdStem discussions in Codex](assets/edstem-mcp-banner.png)
+
 EdStem MCP gives Codex read-only access to EdStem courses using your personal Ed API key.
 
 ## Set up on macOS or Windows
