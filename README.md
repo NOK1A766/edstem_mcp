@@ -2,41 +2,19 @@
 
 ![EdStem MCP — Read EdStem discussions in Codex](assets/edstem-mcp-banner.png)
 
-EdStem MCP gives Codex read-only access to EdStem courses using your personal Ed API key.
+Read EdStem courses and discussions in Codex using your personal Ed API key.
 
-## Set up on macOS or Windows
+## Windows
 
-From your checkout, run:
-
-```sh
-uv run edstem-mcp setup
-```
-
-Paste your key at the hidden terminal prompt. Setup verifies it against EdStem and saves it in macOS Keychain or Windows Credential Manager, depending on your platform. Run the same command to replace the saved key after rotating it.
-
-If the default Australian API URL redirects, run setup with the global API URL. On macOS:
-
-```sh
-EDSTEM_BASE_URL=https://edstem.org/api uv run edstem-mcp setup
-```
-
-In PowerShell on Windows:
+In PowerShell, run this from your checkout:
 
 ```powershell
-$env:EDSTEM_BASE_URL = "https://edstem.org/api"
 uv run edstem-mcp setup
 ```
 
-Configure the MCP server under the same OS user account, with the absolute path to your checkout:
+Enter your API key at the hidden prompt. Setup verifies it and saves it in Windows Credential Manager.
 
-```toml
-[mcp_servers.edstem]
-command = "uv"
-args = ["--directory", "/absolute/path/to/edstem_mcp", "run", "edstem-mcp"]
-tool_timeout_sec = 600
-```
-
-On Windows, use a path such as `C:/Users/you/edstem_mcp`. Add `--with tzdata` to the server launch so Python can resolve the Sydney timezone used by course lookup:
+Add this to your Codex configuration and replace the path with your checkout’s absolute path. The `tzdata` package provides the Sydney time zone used by course lookup.
 
 ```toml
 [mcp_servers.edstem]
@@ -45,15 +23,34 @@ args = ["--directory", "C:/Users/you/edstem_mcp", "run", "--with", "tzdata", "ed
 tool_timeout_sec = 600
 ```
 
-If you used the global API URL during setup, add the matching override:
+## macOS
+
+In Terminal, run this from your checkout:
+
+```sh
+uv run edstem-mcp setup
+```
+
+Enter your API key at the hidden prompt. Setup verifies it and saves it in macOS Keychain.
+
+Add this to your Codex configuration and replace the path with your checkout’s absolute path.
+
+```toml
+[mcp_servers.edstem]
+command = "uv"
+args = ["--directory", "/Users/you/edstem_mcp", "run", "edstem-mcp"]
+tool_timeout_sec = 600
+```
+
+## If the Australian API redirects
+
+On Windows, run `$env:EDSTEM_BASE_URL = "https://edstem.org/api"` in PowerShell, then rerun setup. On macOS, run `EDSTEM_BASE_URL=https://edstem.org/api uv run edstem-mcp setup`.
+
+Use the same URL in your Codex configuration:
 
 ```toml
 [mcp_servers.edstem.env]
 EDSTEM_BASE_URL = "https://edstem.org/api"
 ```
 
-On any platform, you can supply `EDSTEM_TOKEN` in the MCP server's launch environment. An explicitly configured token takes precedence over the saved key. Remove an existing `EDSTEM_TOKEN` setting to use the stored key.
-
-Full-history tools can take several minutes on a large course because they fetch the full replies for each matching thread. The Codex timeout in the examples allows time for those requests. [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
-
-Use the same checkout and Python environment for setup and MCP startup. If macOS denies Keychain access after a Python change, open Keychain Access and check the access settings for the `edstem-mcp` item whose account is your API URL.
+Rerun setup after rotating your key. If you set `EDSTEM_TOKEN` in the server environment, it takes precedence over the saved key.
