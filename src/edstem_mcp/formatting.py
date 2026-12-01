@@ -1,7 +1,7 @@
 from typing import Literal
 
-from edstem_mcp.edstem.threads import Reply, ThreadDetail
-from edstem_mcp.schemas import ThreadReply, ThreadResult
+from edstem_mcp.edstem.threads import Reply, ThreadDetail, ThreadHeader
+from edstem_mcp.schemas import RankedThreadResult, ThreadReply, ThreadResult
 
 
 def _format_reply(reply: Reply, kind: Literal["answer", "comment"]) -> ThreadReply:
@@ -26,4 +26,18 @@ def format_thread(thread: ThreadDetail, author_role: str | None) -> ThreadResult
             *(_format_reply(reply, "answer") for reply in thread.answers or []),
             *(_format_reply(reply, "comment") for reply in thread.comments or []),
         ],
+    )
+
+
+def format_ranked_thread(
+    thread: ThreadDetail, header: ThreadHeader, author_role: str | None
+) -> RankedThreadResult:
+    return RankedThreadResult(
+        **format_thread(thread, author_role).model_dump(),
+        view_count=thread.view_count
+        if thread.view_count is not None
+        else header.view_count,
+        reply_count=thread.reply_count
+        if thread.reply_count is not None
+        else header.reply_count,
     )

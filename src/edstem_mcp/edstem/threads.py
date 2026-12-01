@@ -26,6 +26,9 @@ class ThreadHeader(BaseModel):
     user: _Author | None = None
     is_pinned: bool
     deleted_at: str | None = None
+    created_at: str | None = None
+    view_count: NonNegativeInt | None = None
+    reply_count: NonNegativeInt | None = None
 
 
 class Reply(BaseModel):
@@ -40,7 +43,6 @@ class ThreadDetail(ThreadHeader):
     document: str
     star_count: NonNegativeInt
     vote_count: NonNegativeInt
-    reply_count: NonNegativeInt | None = None
     answers: list[Reply] | None = None
     comments: list[Reply] | None = None
 
@@ -169,6 +171,14 @@ async def get_thread(
             raise UpstreamError("EdStem returned details for a different thread.")
         if detail is None:
             detail = thread
+        else:
+            supplemental = {}
+            for name in ("created_at", "view_count", "reply_count"):
+                value = getattr(thread, name)
+                if getattr(detail, name) is None and value is not None:
+                    supplemental[name] = value
+            if supplemental:
+                detail = detail.model_copy(update=supplemental)
         role = role or _role(thread, _roles(page.users))
         answers = _merge_replies(answers, thread.answers or [])
         comments = _merge_replies(comments, thread.comments or [])
@@ -179,7 +189,7 @@ async def get_thread(
                 )
             expected_count = detail.reply_count
             if expected_count is None:
-                expected_count = thread.reply_count
+                expected_count = header.reply_count
             if (
                 expected_count
                 and len(set(_reply_ids(answers + comments))) < expected_count

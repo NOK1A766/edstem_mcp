@@ -37,3 +37,15 @@ class ThreadResult(BaseModel):
 
 class ThreadList(BaseModel):
     threads: list[ThreadResult]
+
+
+RankMetric = Literal["view_count", "reply_count", "like_count"]
+
+
+class RankedThreadResult(ThreadResult):
+    view_count: NonNegativeInt | None
+    reply_count: NonNegativeInt | None
+
+
+class RankedThreadList(BaseModel):
+    threads: list[RankedThreadResult]
