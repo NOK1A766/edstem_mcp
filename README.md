@@ -11,6 +11,7 @@ List active courses, pull unpinned staff threads, and rank discussions by views,
 [[https://img.shields.io/badge/license-MIT-blue]](LICENSE)
 [[https://img.shields.io/github/v/release/NOK1A766/edstem_mcp?logo=github]](https://github.com/NOK1A766/edstem_mcp/releases)
 
+
 ## Installation
 
 ### Easy! Ask your agent to download it
