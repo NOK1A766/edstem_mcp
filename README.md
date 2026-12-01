@@ -1,0 +1,38 @@
+# EdStem MCP
+
+EdStem MCP gives Codex read-only access to EdStem courses using your personal Ed API key.
+
+## Set up on macOS
+
+From your checkout, run:
+
+```sh
+uv run edstem-mcp setup
+```
+
+Paste your key at the hidden terminal prompt. Setup verifies it against EdStem and saves it in your macOS Keychain. Run the same command to replace the saved key after rotating it.
+
+If the default Australian API URL redirects, run setup with the global API URL:
+
+```sh
+EDSTEM_BASE_URL=https://edstem.org/api uv run edstem-mcp setup
+```
+
+Configure the MCP server with the absolute path to your checkout:
+
+```toml
+[mcp_servers.edstem]
+command = "uv"
+args = ["--directory", "/absolute/path/to/edstem_mcp", "run", "edstem-mcp"]
+```
+
+If you used the global API URL during setup, add the matching override:
+
+```toml
+[mcp_servers.edstem.env]
+EDSTEM_BASE_URL = "https://edstem.org/api"
+```
+
+On any platform, you can supply `EDSTEM_TOKEN` in the MCP server's launch environment. An explicitly configured token takes precedence over the macOS Keychain entry. Remove an existing `EDSTEM_TOKEN` setting to use the stored key.
+
+Use the same checkout and Python environment for setup and MCP startup. If macOS denies Keychain access after a Python change, open Keychain Access and check the access settings for the `edstem-mcp` item whose account is your API URL.

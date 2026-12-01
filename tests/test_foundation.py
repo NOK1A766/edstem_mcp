@@ -53,11 +53,12 @@ class StartupTests(unittest.TestCase):
     def test_startup_rejects_missing_and_malformed_tokens_on_stderr(self) -> None:
         for token in (None, "", "invalid token"):
             with self.subTest(token=token):
-                result = self.run_server(token)
+                result = self.run_server(token, base_url="https://no-key.invalid/api")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, "")
                 self.assertIn("EDSTEM_TOKEN", result.stderr)
                 self.assertNotIn("invalid token", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
 
     def test_console_answers_mcp_initialize_over_clean_stdio(self) -> None:
         initialize = {
@@ -80,7 +81,7 @@ class StartupTests(unittest.TestCase):
         result = self.run_server("example-token", base_url="http://example.com/api")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
-        self.assertIn("EDSTEM_BASE_URL must use HTTPS", result.stderr)
+        self.assertIn("EDSTEM_BASE_URL must use HTTPS", " ".join(result.stderr.split()))
 
 
 class ClientTests(unittest.IsolatedAsyncioTestCase):

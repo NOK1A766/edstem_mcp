@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -10,7 +11,8 @@ from edstem_mcp.tools import register_all
 
 @asynccontextmanager
 async def lifespan(_server: MCPServer[EdStemClient]) -> AsyncIterator[EdStemClient]:
-    async with EdStemClient.open(Settings()) as client:
+    settings = await asyncio.to_thread(Settings)
+    async with EdStemClient.open(settings) as client:
         yield client
 
 
