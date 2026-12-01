@@ -49,7 +49,7 @@ codex mcp add edstem --env EDSTEM_BASE_URL=https://edstem.org/api -- uvx --with 
 claude mcp add --scope user --env EDSTEM_BASE_URL=https://edstem.org/api --transport stdio edstem -- uvx --with tzdata edstem-mcp
 ```
 
-For any other client that supports local `stdio` MCP, apply the settings from the table using that client’s configuration mechanism. If you lack permission to register the server, direct the user to the [manual registration example](README.md#method-1-register-it-manually).
+For any other client that supports local `stdio` MCP, apply the settings from the table using that client’s configuration mechanism. If the client requires user approval to register the server, tell the user how to grant it.
 
 ## 4. Verify the connection
 
