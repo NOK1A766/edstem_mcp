@@ -12,7 +12,10 @@ You’ll need `uv` and a personal Ed API key. The same setup command works on Wi
 
 Send this to an agent that can run terminal commands and configure local MCP servers:
 
-> Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal. After I enter my Ed API key there, register EdStem as a local `stdio` MCP server in this client.
+```text
+Clone https://github.com/NOK1A766/edstem_mcp and give me the setup command to run in my terminal.
+After I enter my Ed API key there, register EdStem as a local stdio MCP server in this client.
+```
 
 ### Option 2. Download it from your terminal
 
