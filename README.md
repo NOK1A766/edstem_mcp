@@ -2,7 +2,14 @@
 
 ![EdStem MCP — Read EdStem discussions in Codex](https://raw.githubusercontent.com/NOK1A766/edstem_mcp/edstem-server-foundation/assets/edstem-mcp-banner.png)
 
-Read Ed Discussion courses and threads from your agent that supports local `stdio` MCP servers.
+**Give your AI agent reading access to Ed Discussion.**
+
+List active courses, pull unpinned staff threads, and rank discussions by views, replies, or likes over a local `stdio` MCP server.
+
+[[https://img.shields.io/pypi/v/edstem-mcp?logo=pypi&logoColor=white&color=orange]](https://pypi.org/project/edstem-mcp/)
+[[https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white]](https://www.python.org/)
+[[https://img.shields.io/badge/license-MIT-blue]](LICENSE)
+[[https://img.shields.io/github/v/release/NOK1A766/edstem_mcp?logo=github]](https://github.com/NOK1A766/edstem_mcp/releases)
 
 ## Installation
 
