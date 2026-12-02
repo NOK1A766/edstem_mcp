@@ -32,9 +32,31 @@ uvx edstem-mcp setup --base-url https://edstem.org/api
 ```
 and then ask your agent to run and finish the setup.
 
-Once connected, try asking **“Which of my Ed courses are active this year?”**
-
 If your institution uses a different Ed API endpoint, use that URL in both setup and the server environment. Rerun setup to rotate your key.
+
+## How to use
+
+Once EdStem MCP is connected, try these prompts in your agent’s chat. Replace `COMP1511` with your course code, or use the course name.
+
+| What you want | Example prompt |
+| --- | --- |
+| Find your courses | “Which of my Ed courses are active this year? Include their course IDs.” |
+| Catch up on staff posts | “Show me the unpinned posts from lecturers and tutors in COMP1511. Summarize each post and its replies.” |
+| See the most-viewed recent threads | “Show me the five most-viewed COMP1511 threads created in the last 7 days.” |
+| Find the most-discussed recent threads | “Show me the five COMP1511 threads created in the last 14 days with the most replies.” |
+| Find the most-liked threads | “Show me the five most-liked threads of all time in COMP1511.” |
+
+When you give a course name or code, your agent may ask you to confirm the course ID. You can reuse the confirmed course in follow-up prompts in the same chat.
+
+The most-viewed tool supports 7-, 14-, and 30-day windows. The most-replied tool supports 3-, 7-, and 14-day windows. These windows filter by when the thread was created. Rankings use each thread’s total views or replies.
+
+### Find your course ID
+
+Open your course’s **Discussion** page in Ed and look at the browser’s address bar. The number between `/courses/` and `/discussion` is your course ID. The black bar in this screenshot covers that number.
+
+![Ed Discussion address bar with the course ID covered by a black bar](assets/edstem-course-id-redacted.png)
+
+You can give the ID directly in a prompt. For example, “Show me the most-viewed threads created in the last 7 days for course ID 12345.” Replace `12345` with the number from your URL.
 
 ## How to create an Ed API key
 
