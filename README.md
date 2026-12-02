@@ -52,7 +52,7 @@ The most-viewed tool supports 7-, 14-, and 30-day windows. The most-replied tool
 
 ### Find your course ID
 
-Open your course’s **Discussion** page in Ed and look at the browser’s address bar. The number between `/courses/` and `/discussion` is your course ID. The black bar in this screenshot covers that number.
+Open your course’s **Discussion** page in Ed and look at the browser’s address bar. The number between `/courses/` and `/discussion` is your course ID. 
 
 ![Ed Discussion address bar with the course ID covered by a black bar](assets/edstem-course-id-redacted.png)
 
